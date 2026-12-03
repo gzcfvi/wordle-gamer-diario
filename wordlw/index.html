@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wordle Gamer Diario — Adivina el Videojuego, Personaje o Consola</title>
+<meta name="description" content="Juega gratis a Wordle Gamer Diario en español. Adivina cada día el personaje, videojuego o consola oculta en 6 intentos con modo Normal y Difícil.">
+<meta name="keywords" content="wordle gamer, wordle videojuegos, wordle en español, adivinar videojuego diario, juego diario videojuegos, wordle friki">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Wordle Gamer Diario — Reto de Videojuegos en Español">
+<meta property="og:description" content="Dos retos diarios de videojuegos en español. ¿Podrás adivinar la palabra oculta de hoy en 6 intentos?">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+
+<!-- Datos estructurados para Google (Rich Snippets) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Wordle Gamer Diario",
+  "description": "Juego diario gratuito en español para adivinar personajes, videojuegos y consolas ocultas en 6 intentos.",
+  "genre": ["Puzzle", "Trivia", "Word Game"],
+  "inLanguage": "es",
+  "playMode": "SinglePlayer",
+  "applicationCategory": "Game",
+  "operatingSystem": "Web Browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  }
+}
+</script>
+
+<style>
+  :root {
+    --bg: #f4efe6;
+    --card: #fffdf9;
+    --ink: #1e1b18;
+    --muted: #6b6257;
+    --accent: #9c2b23;
+    --gold: #b8860b;
+    --border: #dcd2c0;
+    --green: #2e7d4f;
+    --yellow: #c59b27;
+    --gray: #78736c;
+    --key-bg: #ebe3d3;
+  }
+  * { box-sizing: border-box; font-family: 'Georgia', serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 16px; user-select: none; }
+  .app { width: 100%; max-width: 680px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+
+  /* MENÚ PRINCIPAL */
+  .menu-screen { text-align: center; padding: 10px 4px; }
+  .menu-kicker { font-family: system-ui, sans-serif; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+  .menu-title { font-size: 2rem; margin: 0 0 8px 0; letter-spacing: 0.5px; }
+  .menu-sub { color: var(--muted); font-size: 0.98rem; max-width: 480px; margin: 0 auto 20px auto; line-height: 1.5; }
+
+  .menu-stats { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; font-family: system-ui, sans-serif; font-size: 0.85rem; font-weight: 600; flex-wrap: wrap; }
+  .badge { background: #efe7d8; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); }
+
+  .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+  @media (max-width: 520px) { .mode-cards { grid-template-columns: 1fr; } }
+
+  .mode-card { background: #fbf7ef; border: 2px solid var(--border); border-radius: 10px; padding: 18px 16px; cursor: pointer; text-align: left; transition: transform 0.15s, border-color 0.15s; display: flex; flex-direction: column; justify-content: space-between; }
+  .mode-card:hover { transform: translateY(-2px); border-color: var(--ink); }
+  .mode-card.normal:hover { border-color: var(--green); }
+  .mode-card.dificil:hover { border-color: var(--accent); }
+  .mode-tag { font-family: system-ui, sans-serif; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-bottom: 8px; color: #fff; }
+  .mode-card.normal .mode-tag { background: var(--green); }
+  .mode-card.dificil .mode-tag { background: var(--accent); }
+  .mode-card h2 { margin: 0 0 6px 0; font-size: 1.25rem; }
+  .mode-card p { margin: 0 0 14px 0; font-family: system-ui, sans-serif; font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+  .mode-status { font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 700; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+
+  /* PANTALLA DE JUEGO */
+  .game-screen { display: none; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .btn-back { background: #efe7d8; border: 1px solid var(--border); padding: 6px 11px; border-radius: 6px; cursor: pointer; font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.82rem; color: var(--ink); }
+  .btn-back:hover { background: var(--ink); color: #fff; }
+  .game-title { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; font-weight: bold; }
+  .stats { display: flex; gap: 8px; font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 600; }
+
+  .meta-bar { display: flex; justify-content: space-between; align-items: center; background: #f8f4ec; border-left: 4px solid var(--gold); padding: 10px 14px; margin-bottom: 14px; font-family: system-ui, sans-serif; font-size: 0.9rem; }
+  .cat-pill { background: var(--ink); color: #fff; padding: 3px 9px; border-radius: 4px; font-size: 0.78rem; letter-spacing: 0.8px; font-weight: 700; }
+
+  .board { display: flex; flex-direction: column; gap: 6px; align-items: center; margin: 14px 0 18px 0; }
+  .row { display: flex; gap: 6px; }
+  .tile { width: 46px; height: 46px; border: 2px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: 1.35rem; font-weight: 800; background: #fff; text-transform: uppercase; }
+  .tile.filled { border-color: var(--ink); }
+  .tile.correct { background: var(--green); border-color: var(--green); color: #fff; }
+  .tile.present { background: var(--yellow); border-color: var(--yellow); color: #fff; }
+  .tile.absent { background: var(--gray); border-color: var(--gray); color: #fff; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .row.shake { animation: shake 0.25s ease-in-out; }
+
+  .msg-box { text-align: center; min-height: 28px; margin-bottom: 10px; font-family: system-ui, sans-serif; font-weight: 700; color: var(--accent); font-size: 0.95rem; }
+  .next-wrap { text-align: center; margin-bottom: 14px; display: none; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn-next { background: var(--ink); color: #fff; border: none; padding: 10px 16px; font-size: 0.86rem; font-weight: bold; border-radius: 6px; cursor: pointer; font-family: system-ui, sans-serif; transition: opacity 0.15s; }
+  .btn-next:hover { opacity: 0.9; }
+  .btn-share { background: var(--green); color: #fff; border: none; padding: 10px 18px; font-size: 0.88rem; font-weight: 800; border-radius: 6px; cursor: pointer; font-family: system-ui, sans-serif; box-shadow: 0 3px 10px rgba(46,125,79,0.25); }
+  .btn-share:hover { filter: brightness(1.06); }
+
+  .keyboard { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .k-row { display: flex; gap: 5px; width: 100%; justify-content: center; }
+  .key { flex: 1; max-width: 44px; height: 46px; border: 1px solid var(--border); border-radius: 6px; background: var(--key-bg); font-family: system-ui, sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .key.wide { max-width: 72px; font-size: 0.78rem; }
+  .key.correct { background: var(--green); color: #fff; border-color: var(--green); }
+  .key.present { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+  .key.absent { background: var(--gray); color: #fff; border-color: var(--gray); }
+
+  .footer-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+  .web-link-box { text-align: center; margin-top: 12px; font-family: system-ui, sans-serif; font-size: 0.82rem; }
+  .web-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); background: #f4ede0; border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; text-decoration: none; font-weight: 700; transition: background 0.15s, color 0.15s; }
+  .web-link:hover { background: var(--ink); color: #fff; }
+
+  /* BLOQUE SEO INFORMATIVO */
+  .seo-guide { width: 100%; max-width: 680px; margin-top: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; color: var(--muted); font-family: system-ui, sans-serif; font-size: 0.88rem; line-height: 1.6; user-select: text; }
+  .seo-guide h2 { color: var(--ink); font-family: 'Georgia', serif; font-size: 1.15rem; margin: 0 0 8px 0; }
+  .seo-guide h3 { color: var(--ink); font-size: 0.95rem; margin: 14px 0 4px 0; }
+  .seo-guide p { margin: 0 0 8px 0; }
+  .seo-guide ul { margin: 4px 0 0 0; padding-left: 20px; }
+  .seo-guide li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <!-- PANTALLA 1: MENÚ PRINCIPAL -->
+  <section class="menu-screen" id="menuScreen">
+    <div class="menu-kicker">Edición Diaria Sincronizada</div>
+    <h1 class="menu-title">WORDLE GAMER</h1>
+    <p class="menu-sub">Adivina los dos términos ocultos del mundo de los videojuegos de hoy en 6 intentos. Solo se aceptan palabras reales.</p>
+
+    <div class="menu-stats">
+      <div class="badge" id="menuFecha">Hoy</div>
+      <div class="badge">Reto #<span id="menuReto">1</span></div>
+      <div class="badge">Aciertos totales: <span id="menuAciertos">0</span></div>
+    </div>
+
+    <div class="mode-cards">
+      <div class="mode-card normal" onclick="entrarAModo('normal')">
+        <div>
+          <span class="mode-tag">Modo Normal</span>
+          <h2>Clásicos e Iconos</h2>
+          <p>Personajes, sagas y consolas mundialmente conocidos.</p>
+        </div>
+        <div class="mode-status" id="statusNormal">
+          <span>Pendiente hoy</span>
+          <span>Jugar →</span>
+        </div>
+      </div>
+
+      <div class="mode-card dificil" onclick="entrarAModo('dificil')">
+        <div>
+          <span class="mode-tag">Modo Difícil</span>
+          <h2>Veteranos y Culto</h2>
+          <p>Personajes secundarios, estudios históricos y joyas de culto.</p>
+        </div>
+        <div class="mode-status" id="statusDificil">
+          <span>Pendiente hoy</span>
+          <span>Jugar →</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar" style="justify-content: center;">
+      <span>Nuevos retos diarios en: <strong id="relojMenu">--:--:--</strong></span>
+    </div>
+
+    <div class="web-link-box" id="webLinkMenuWrap">
+      <a class="web-link" id="webLinkMenu" href="#" target="_blank" rel="noopener">🌐 Jugar en la web oficial</a>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: TABLERO DE JUEGO -->
+  <section class="game-screen" id="gameScreen">
+    <header>
+      <div class="header-left">
+        <button class="btn-back" onclick="volverAlMenu()">← Menú</button>
+        <div class="game-title">WORDLE GAMER</div>
+      </div>
+      <div class="stats">
+        <div class="badge" id="badgeModo">Normal</div>
+        <div class="badge">Aciertos: <span id="statRacha">0</span></div>
+      </div>
+    </header>
+
+    <div class="meta-bar">
+      <span class="cat-pill" id="metaCat">CATEGORÍA</span>
+      <strong id="metaLen">5 LETRAS</strong>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="msg-box" id="msgBox"></div>
+    <div class="next-wrap" id="nextWrap">
+      <button class="btn-share" id="btnCompartir" onclick="compartirResultado()">📋 Compartir resultado</button>
+      <button class="btn-next" id="btnOtroModo" onclick="irASiguientePendiente()">Jugar el otro modo →</button>
+      <button class="btn-next" style="background:#6b6257;" onclick="volverAlMenu()">Menú</button>
+    </div>
+
+    <div class="keyboard" id="keyboard"></div>
+
+    <div class="footer-bar">
+      <span>Reto #<span id="numReto">1</span> • <span id="badgeFecha">Hoy</span></span>
+      <span>Nuevos retos en: <strong id="relojJuego">--:--:--</strong></span>
+    </div>
+
+    <div class="web-link-box" id="webLinkJuegoWrap">
+      <a class="web-link" id="webLinkJuego" href="#" target="_blank" rel="noopener">🌐 Jugar en la web oficial</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- GUÍA DE JUEGO PARA POSICIONAMIENTO EN GOOGLE -->
+<article class="seo-guide">
+  <h2>¿Cómo jugar a Wordle Gamer Diario en español?</h2>
+  <p><strong>Wordle Gamer</strong> es un juego diario gratuito de palabras y cultura sobre videojuegos. Cada día a las 00:00 se desbloquean dos retos nuevos sincronizados para todos los jugadores: uno en <strong>Modo Normal</strong> (iconos, sagas y consolas populares) y otro en <strong>Modo Difícil</strong> (personajes de culto y clásicos históricos).</p>
+  <h3>Reglas y pistas de colores</h3>
+  <ul>
+    <li>Dispones de <strong>6 intentos</strong> para descubrir el nombre oculto según la categoría y el número de letras indicados.</li>
+    <li>Solo se admiten palabras reales en español o nombres válidos del universo gamer.</li>
+    <li><strong>Verde:</strong> La letra está en la palabra y en la posición exacta.</li>
+    <li><strong>Amarillo:</strong> La letra forma parte de la palabra, pero en otra posición.</li>
+    <li><strong>Gris:</strong> La letra no aparece en la palabra oculta de hoy.</li>
+  </ul>
+</article>
+
+<script src="diccionario_gamer.js"></script>
+<script>
+  // Si subes la web a un dominio (ej. "https://tuusuario.github.io/wordle-gamer-diario/"), escríbelo aquí entre comillas.
+  // Si lo dejas vacío (""), detectará automáticamente la URL real cuando esté subida a internet.
+  const URL_WEB_OFICIAL = "";
+
+  function obtenerUrlPublica() {
+    if (URL_WEB_OFICIAL && URL_WEB_OFICIAL.trim() !== "") return URL_WEB_OFICIAL.trim();
+    if (window.location.href.startsWith("http")) return window.location.origin + window.location.pathname;
+    return "";
+  }
+
+  function configurarEnlacesWeb() {
+    const url = obtenerUrlPublica();
+    const enlaces = [document.getElementById("webLinkMenu"), document.getElementById("webLinkJuego")];
+    enlaces.forEach(a => {
+      if (!a) return;
+      if (url) {
+        a.href = url;
+        a.textContent = "🌐 " + url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      } else {
+        a.href = "#";
+        a.onclick = (e) => {
+          e.preventDefault();
+          alert("Añade tu enlace en la variable URL_WEB_OFICIAL del código o súbelo a internet para activar el enlace directo.");
+        };
+      }
+    });
+  }
+
+  const MAX_INTENTOS = 6;
+  const FILAS_TECLADO = [
+    ["Q","W","E","R","T","Y","U","I","O","P"],
+    ["A","S","D","F","G","H","J","K","L","Ñ"],
+    ["ENVIAR","Z","X","C","V","B","N","M","BORRAR"]
+  ];
+
+  function obtenerInfoDia() {
+    const ahora = new Date();
+    const inicio = new Date(2026, 0, 1);
+    const hoyLocal = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+    const diffDias = Math.floor((hoyLocal - inicio) / 86400000);
+    const indice = ((diffDias % 365) + 365) % 365;
+    const claveFecha = `${ahora.getFullYear()}-${String(ahora.getMonth()+1).padStart(2,'0')}-${String(ahora.getDate()).padStart(2,'0')}`;
+    const fechaBonita = hoyLocal.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    return { indice, numeroReto: diffDias + 1, claveFecha, fechaBonita };
+  }
+
+  const INFO_DIA = obtenerInfoDia();
+  const STORAGE_KEY = 'wgd2_estado_' + INFO_DIA.claveFecha;
+
+  let estadoDia = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+    normal: { intentos: [], terminado: false, ganado: false },
+    dificil: { intentos: [], terminado: false, ganado: false }
+  };
+
+  let aciertosTotales = parseInt(localStorage.getItem('wgd2_aciertos') || '0', 10);
+  let dificultad = 'normal';
+  let pantallaActual = 'menu';
+  let objetivo = "";
+  let filaActual = [];
+  let estadoTeclas = {};
+  let setValidas = null;
+
+  function obtenerSetValidas() {
+    if (setValidas) return setValidas;
+    setValidas = new Set();
+    if (typeof DICCIONARIO_GAMER !== 'undefined') {
+      if (Array.isArray(DICCIONARIO_GAMER.validas)) {
+        DICCIONARIO_GAMER.validas.forEach(w => setValidas.add(w.toUpperCase()));
+      }
+      ['normal', 'dificil'].forEach(m => {
+        if (Array.isArray(DICCIONARIO_GAMER[m])) {
+          DICCIONARIO_GAMER[m].forEach(it => setValidas.add(it.word.toUpperCase()));
+        }
+      });
+    }
+    return setValidas;
+  }
+
+  function guardarEstado() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoDia));
+  }
+
+  function actualizarMenu() {
+    document.getElementById('menuFecha').textContent = INFO_DIA.fechaBonita;
+    document.getElementById('menuReto').textContent = INFO_DIA.numeroReto;
+    document.getElementById('menuAciertos').textContent = aciertosTotales;
+
+    ['normal', 'dificil'].forEach(m => {
+      const el = document.getElementById(m === 'normal' ? 'statusNormal' : 'statusDificil');
+      const est = estadoDia[m];
+      if (est.terminado) {
+        if (est.ganado) {
+          el.innerHTML = `<span style="color:#2e7d4f;">✓ Resuelto (${est.intentos.length}/6)</span><span>Ver tablero →</span>`;
+        } else {
+          el.innerHTML = `<span style="color:#9c2b23;">✗ Fallado</span><span>Ver solución →</span>`;
+        }
+      } else if (est.intentos.length > 0) {
+        el.innerHTML = `<span style="color:#b8860b;">En curso (${est.intentos.length}/6)</span><span>Continuar →</span>`;
+      } else {
+        el.innerHTML = `<span>Disponible hoy</span><span>Jugar →</span>`;
+      }
+    });
+  }
+
+  function entrarAModo(modo) {
+    dificultad = modo;
+    filaActual = [];
+    pantallaActual = 'juego';
+    document.getElementById('menuScreen').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'block';
+    iniciarModo();
+  }
+
+  function volverAlMenu() {
+    pantallaActual = 'menu';
+    filaActual = [];
+    document.getElementById('gameScreen').style.display = 'none';
+    document.getElementById('menuScreen').style.display = 'block';
+    actualizarMenu();
+  }
+
+  function iniciarModo() {
+    if (typeof DICCIONARIO_GAMER === 'undefined') {
+      document.getElementById('msgBox').textContent = 'Error: Falta diccionario_gamer.js';
+      return;
+    }
+
+    obtenerSetValidas();
+    document.getElementById('badgeFecha').textContent = INFO_DIA.fechaBonita;
+    document.getElementById('numReto').textContent = INFO_DIA.numeroReto;
+    document.getElementById('statRacha').textContent = aciertosTotales;
+
+    const badgeModo = document.getElementById('badgeModo');
+    badgeModo.textContent = dificultad === 'normal' ? 'Modo Normal' : 'Modo Difícil';
+    badgeModo.style.color = dificultad === 'normal' ? '#2e7d4f' : '#9c2b23';
+
+    const item = DICCIONARIO_GAMER[dificultad][INFO_DIA.indice];
+    objetivo = item.word.toUpperCase();
+    estadoTeclas = {};
+
+    document.getElementById('metaCat').textContent = item.category;
+    document.getElementById('metaLen').textContent = objetivo.length + ' LETRAS';
+    document.getElementById('msgBox').textContent = '';
+    document.getElementById('nextWrap').style.display = 'none';
+    document.getElementById('btnCompartir').textContent = '📋 Compartir resultado';
+
+    dibujarTablero();
+    dibujarTeclado();
+    reconstruirIntentosGuardados();
+  }
+
+  function dibujarTablero() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    const size = objetivo.length >= 8 ? '38px' : '46px';
+    for (let r = 0; r < MAX_INTENTOS; r++) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.id = `row-${r}`;
+      for (let c = 0; c < objetivo.length; c++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.id = `tile-${r}-${c}`;
+        tile.style.width = size;
+        tile.style.height = size;
+        row.appendChild(tile);
+      }
+      board.appendChild(row);
+    }
+  }
+
+  function dibujarTeclado() {
+    const kb = document.getElementById('keyboard');
+    kb.innerHTML = '';
+    FILAS_TECLADO.forEach(fila => {
+      const row = document.createElement('div');
+      row.className = 'k-row';
+      fila.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'key' + (k.length > 1 ? ' wide' : '');
+        btn.textContent = k === 'BORRAR' ? '⌫' : k;
+        btn.id = 'key-' + k;
+        btn.onclick = () => manejarTecla(k);
+        row.appendChild(btn);
+      });
+      kb.appendChild(row);
+    });
+  }
+
+  function evaluarPalabra(palabra) {
+    const res = Array(objetivo.length).fill('absent');
+    const usadas = Array(objetivo.length).fill(false);
+    for (let i = 0; i < objetivo.length; i++) {
+      if (palabra[i] === objetivo[i]) {
+        res[i] = 'correct';
+        usadas[i] = true;
+      }
+    }
+    for (let i = 0; i < objetivo.length; i++) {
+      if (res[i] === 'correct') continue;
+      for (let j = 0; j < objetivo.length; j++) {
+        if (!usadas[j] && palabra[i] === objetivo[j]) {
+          res[i] = 'present';
+          usadas[j] = true;
+          break;
+        }
+      }
+    }
+    return res;
+  }
+
+  function pintarFilaEvaluada(filaIdx, palabra) {
+    const res = evaluarPalabra(palabra);
+    const prioridad = { correct: 3, present: 2, absent: 1 };
+    for (let i = 0; i < objetivo.length; i++) {
+      const tile = document.getElementById(`tile-${filaIdx}-${i}`);
+      tile.textContent = palabra[i];
+      tile.classList.add(res[i]);
+      const letra = palabra[i];
+      if (!estadoTeclas[letra] || prioridad[res[i]] > prioridad[estadoTeclas[letra]]) {
+        estadoTeclas[letra] = res[i];
+        const keyBtn = document.getElementById('key-' + letra);
+        if (keyBtn) {
+          keyBtn.classList.remove('correct', 'present', 'absent');
+          keyBtn.classList.add(res[i]);
+        }
+      }
+    }
+  }
+
+  function reconstruirIntentosGuardados() {
+    const est = estadoDia[dificultad];
+    est.intentos.forEach((pal, idx) => pintarFilaEvaluada(idx, pal));
+    if (est.terminado) {
+      mostrarFinalModo(est.ganado);
+    }
+  }
+
+  function mostrarFinalModo(ganado) {
+    const msg = document.getElementById('msgBox');
+    if (ganado) {
+      msg.style.color = '#2e7d4f';
+      msg.textContent = `¡Resuelto! Palabra: ${objetivo}`;
+    } else {
+      msg.style.color = '#9c2b23';
+      msg.textContent = `Sin intentos. Era: ${objetivo}`;
+    }
+    const pendiente = ['normal', 'dificil'].find(d => !estadoDia[d].terminado);
+    const wrap = document.getElementById('nextWrap');
+    const btnOtro = document.getElementById('btnOtroModo');
+    wrap.style.display = 'flex';
+    if (pendiente) {
+      btnOtro.style.display = 'inline-block';
+      btnOtro.textContent = pendiente === 'dificil' ? 'Modo Difícil →' : 'Modo Normal →';
+    } else {
+      btnOtro.style.display = 'none';
+      msg.textContent += ' • ¡Completaste los 2 retos de hoy!';
+    }
+  }
+
+  function compartirResultado() {
+    const est = estadoDia[dificultad];
+    if (!est.terminado) return;
+
+    const nombreModo = dificultad === 'normal' ? 'Normal' : 'Difícil';
+    const puntuacion = est.ganado ? `${est.intentos.length}/${MAX_INTENTOS}` : `X/${MAX_INTENTOS}`;
+    const mapaEmoji = { correct: '🟩', present: '🟨', absent: '⬛' };
+
+    const filasCuadrados = est.intentos.map(palabra => {
+      return evaluarPalabra(palabra).map(estado => mapaEmoji[estado]).join('');
+    }).join('\n');
+
+    const urlPublica = obtenerUrlPublica();
+    const enlaceTexto = urlPublica ? `\n\nJuega aquí 👉 ${urlPublica}` : '';
+    const textoCompartir = `🎮 Wordle Gamer #${INFO_DIA.numeroReto} (${nombreModo}) ${puntuacion}\n\n${filasCuadrados}${enlaceTexto}`;
+
+    const btn = document.getElementById('btnCompartir');
+    const confirmarCopiado = () => {
+      btn.textContent = '✓ ¡Copiado para pegar!';
+      setTimeout(() => { btn.textContent = '📋 Compartir resultado'; }, 2500);
+    };
+
+    if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      navigator.share({ title: 'Wordle Gamer', text: textoCompartir }).catch(() => {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textoCompartir).then(confirmarCopiado).catch(() => copiarFallback(textoCompartir, confirmarCopiado));
+    } else {
+      copiarFallback(textoCompartir, confirmarCopiado);
+    }
+  }
+
+  function copiarFallback(texto, callback) {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); callback(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function irASiguientePendiente() {
+    const pendiente = ['normal', 'dificil'].find(d => !estadoDia[d].terminado);
+    if (pendiente) entrarAModo(pendiente);
+  }
+
+  function sacudirFila(r) {
+    const row = document.getElementById(`row-${r}`);
+    if (!row) return;
+    row.classList.remove('shake');
+    void row.offsetWidth;
+    row.classList.add('shake');
+  }
+
+  function manejarTecla(tecla) {
+    if (pantallaActual !== 'juego') return;
+    const est = estadoDia[dificultad];
+    if (est.terminado) return;
+
+    const r = est.intentos.length;
+    if (tecla === 'BORRAR' || tecla === 'BACKSPACE') {
+      if (filaActual.length > 0) {
+        filaActual.pop();
+        const tile = document.getElementById(`tile-${r}-${filaActual.length}`);
+        tile.textContent = '';
+        tile.classList.remove('filled');
+        document.getElementById('msgBox').textContent = '';
+      }
+      return;
+    }
+    if (tecla === 'ENVIAR' || tecla === 'ENTER') {
+      if (filaActual.length < objetivo.length) {
+        document.getElementById('msgBox').style.color = '#9c2b23';
+        document.getElementById('msgBox').textContent = `Faltan letras (${objetivo.length} en total)`;
+        sacudirFila(r);
+        return;
+      }
+
+      const palabra = filaActual.join('');
+      const validas = obtenerSetValidas();
+      if (validas.size > 0 && !validas.has(palabra)) {
+        document.getElementById('msgBox').style.color = '#9c2b23';
+        document.getElementById('msgBox').textContent = `"${palabra}" no es una palabra válida`;
+        sacudirFila(r);
+        return;
+      }
+
+      document.getElementById('msgBox').textContent = '';
+      filaActual = [];
+      est.intentos.push(palabra);
+      pintarFilaEvaluada(r, palabra);
+
+      if (palabra === objetivo) {
+        est.terminado = true;
+        est.ganado = true;
+        aciertosTotales++;
+        localStorage.setItem('wgd2_aciertos', aciertosTotales);
+        document.getElementById('statRacha').textContent = aciertosTotales;
+        guardarEstado();
+        mostrarFinalModo(true);
+      } else if (est.intentos.length >= MAX_INTENTOS) {
+        est.terminado = true;
+        est.ganado = false;
+        guardarEstado();
+        mostrarFinalModo(false);
+      } else {
+        guardarEstado();
+      }
+      return;
+    }
+    if (/^[A-ZÑ]$/.test(tecla) && filaActual.length < objetivo.length) {
+      const tile = document.getElementById(`tile-${r}-${filaActual.length}`);
+      tile.textContent = tecla;
+      tile.classList.add('filled');
+      filaActual.push(tecla);
+    }
+  }
+
+  function actualizarReloj() {
+    const ahora = new Date();
+    const manana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1);
+    const segs = Math.max(0, Math.floor((manana - ahora) / 1000));
+    const h = String(Math.floor(segs / 3600)).padStart(2, '0');
+    const m = String(Math.floor((segs % 3600) / 60)).padStart(2, '0');
+    const s = String(segs % 60).padStart(2, '0');
+    const txt = `${h}:${m}:${s}`;
+    document.getElementById('relojMenu').textContent = txt;
+    document.getElementById('relojJuego').textContent = txt;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toUpperCase();
+    if (k === 'ENTER' || k === 'BACKSPACE' || /^[A-ZÑ]$/.test(k)) {
+      manejarTecla(k);
+    }
+  });
+
+  configurarEnlacesWeb();
+  setInterval(actualizarReloj, 1000);
+  actualizarReloj();
+  actualizarMenu();
+</script>
+</body>
+</html>
